@@ -1,0 +1,183 @@
+{
+  "agentName": "FM-CQMA Governance & Evaluation Copilot",
+  "authentication": "EntraID_Tenant_Only",
+  "webSearchEnabled": false,
+  "contentModeration": "High",
+  "excludedKnowledgePaths": [
+    "StoreA_Inputs/Artefact_Log_Restricted",
+    "StoreA_Inputs/Held_Out_10pct",
+    "StoreB_RawOutputs"
+  ],
+  "topics": [
+    {
+      "topicId": "T1_Protocol_and_Metric_Guidance",
+      "displayName": "Protocol and Metric Guidance",
+      "triggerPhrases": [
+        "Explain the 8 quality metrics",
+        "How is M01 or M03 scored",
+        "Can we average all 8 metric scores",
+        "What is the unified evaluation protocol"
+      ],
+      "variables": [
+        {"name": "varMetricQuery", "type": "String"}
+      ],
+      "toolCalls": [],
+      "guardrails": [
+        "Refuse cross-metric averaging",
+        "State results are advisory and bank-specific, not use-case-specific"
+      ],
+      "fallbackBehavior": "If metric definition is absent from Protocol_and_Rubrics knowledge, direct user to FM_Metric_Library list."
+    },
+    {
+      "topicId": "T2_Model_Nomination_and_Eligibility",
+      "displayName": "Model Nomination and Eligibility Check",
+      "triggerPhrases": [
+        "Nominate a new model",
+        "Check Wave 2 model eligibility",
+        "Can we test DeepSeek or Kimi",
+        "Check model backlog status"
+      ],
+      "variables": [
+        {"name": "varModelName", "type": "String"},
+        {"name": "varRequestedWave", "type": "String"},
+        {"name": "varHostingRoute", "type": "String"},
+        {"name": "varEligibilityResult", "type": "String"}
+      ],
+      "toolCalls": [
+        {
+          "flowName": "CS-Tool-Check-and-Nominate-Model",
+          "inputs": {
+            "ModelName": "Topic.varModelName",
+            "RequestedWave": "Topic.varRequestedWave",
+            "HostingRoute": "Topic.varHostingRoute",
+            "NominatedBy": "System.User.Email"
+          },
+          "outputs": [
+            "EligibilityStatus",
+            "BacklogItemID",
+            "GateMessage"
+          ]
+        }
+      ],
+      "guardrails": [
+        "Block Wave 2 progression when D13 status is Open"
+      ],
+      "fallbackBehavior": "If SharePoint lookup times out, display manual FM_Model_Backlog link and log incident."
+    },
+    {
+      "topicId": "T3_Synthetic_Prompt_Drafting",
+      "displayName": "Synthetic Prompt and Asset Drafting",
+      "triggerPhrases": [
+        "Draft a synthetic prompt",
+        "Create a test prompt for M03 or M06",
+        "Help me write a Maybank look-alike prompt"
+      ],
+      "variables": [
+        {"name": "varMetricID", "type": "String"},
+        {"name": "varDifficulty", "type": "String"},
+        {"name": "varLanguage", "type": "String"},
+        {"name": "varFactID", "type": "String"},
+        {"name": "varDraftJSON", "type": "String"}
+      ],
+      "structuredOutputSchemaRef": "prompt_drafting_structured_output.schema.json",
+      "toolCalls": [
+        {
+          "flowName": "CS-Tool-Save-Draft-Prompt",
+          "inputs": {
+            "DraftPromptJSON": "Topic.varDraftJSON",
+            "AuthorEmail": "System.User.Email"
+          },
+          "outputs": [
+            "SavedPromptID",
+            "SaveStatus"
+          ]
+        }
+      ],
+      "guardrails": [
+        "Reject real customer or bank identifiers",
+        "Require FactRegister or ComputedCode ground truth source",
+        "Require human SME peer review (T31) before freeze"
+      ],
+      "fallbackBehavior": "Return valid JSON block in chat for manual copy if Excel table is locked."
+    },
+    {
+      "topicId": "T4_Advisory_Catalogue_Finding_Drafter",
+      "displayName": "Advisory Catalogue Finding Drafter",
+      "triggerPhrases": [
+        "Draft catalogue finding",
+        "Summarise T40 error analysis for model",
+        "Write Wave 1 or Wave 2 catalogue entry"
+      ],
+      "variables": [
+        {"name": "varRunID", "type": "String"},
+        {"name": "varModelID", "type": "String"},
+        {"name": "varMetricID", "type": "String"},
+        {"name": "varFindingJSON", "type": "String"}
+      ],
+      "structuredOutputSchemaRef": "catalogue_finding_structured_output.schema.json",
+      "toolCalls": [
+        {
+          "flowName": "CS-Tool-Get-Verified-Metric-Evidence",
+          "inputs": {
+            "RunID": "Topic.varRunID",
+            "ModelID": "Topic.varModelID",
+            "MetricID": "Topic.varMetricID"
+          },
+          "outputs": [
+            "EvidenceID",
+            "Score_0_100",
+            "CI_Lower_95",
+            "CI_Upper_95",
+            "Rating_Band",
+            "ErrorSummary"
+          ]
+        },
+        {
+          "flowName": "CS-Tool-Save-Draft-Catalogue-Finding",
+          "inputs": {
+            "FindingJSON": "Topic.varFindingJSON",
+            "DraftedBy": "System.User.Email"
+          },
+          "outputs": [
+            "CatalogueItemID",
+            "ApprovalStatus"
+          ]
+        }
+      ],
+      "guardrails": [
+        "Block drafting if EvidenceID is empty (T41 gate)",
+        "Enforce advisory_only = true and non-averaging rule"
+      ],
+      "fallbackBehavior": "If EvidenceID is missing, instruct user to run FM-05 Evidence Register registration first."
+    },
+    {
+      "topicId": "T5_Decision_and_Run_Tracker",
+      "displayName": "Decision and Evaluation Run Tracker",
+      "triggerPhrases": [
+        "Show open decisions",
+        "What is blocking Wave 2",
+        "Check evaluation run status",
+        "List overdue tasks or gates"
+      ],
+      "variables": [
+        {"name": "varFilterWave", "type": "String"}
+      ],
+      "toolCalls": [
+        {
+          "flowName": "CS-Tool-Query-Run-and-Decisions",
+          "inputs": {
+            "WaveFilter": "Topic.varFilterWave"
+          },
+          "outputs": [
+            "OpenDecisionsMarkdown",
+            "ActiveRunsMarkdown"
+          ]
+        }
+      ],
+      "guardrails": [
+        "Report source status honestly without guessing unrecorded approvals"
+      ],
+      "fallbackBehavior": "Provide direct links to FM_Decision_Log and FM_Evaluation_Runs SharePoint views."
+    }
+  ]
+}

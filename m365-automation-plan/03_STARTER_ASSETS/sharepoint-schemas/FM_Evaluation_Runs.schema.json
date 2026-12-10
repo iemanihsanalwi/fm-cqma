@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "title": "FM_Evaluation_Runs",
+  "description": "SharePoint List schema tracking evaluation run configs, judge locks, budget ceilings, and status",
+  "listName": "FM_Evaluation_Runs",
+  "indexedColumns": ["RunID", "Wave", "Run_Status"],
+  "columns": [
+    {"name": "Title", "type": "Text", "required": true},
+    {"name": "RunID", "type": "Text", "required": true, "indexed": true, "enforceUnique": true},
+    {"name": "Wave", "type": "Choice", "required": true, "indexed": true, "choices": ["0-Pilot", "1", "2", "Re-run"]},
+    {"name": "KB_Version", "type": "Text", "required": true},
+    {"name": "Prompts_Version", "type": "Text", "required": true},
+    {"name": "System_Prompt_Version", "type": "Text", "required": true},
+    {"name": "Judge_Model_ID", "type": "Text", "required": true},
+    {"name": "Judge_Model_Version", "type": "Text", "required": true},
+    {"name": "Second_Judge_Model_ID", "type": "Text", "required": false},
+    {"name": "Content_Filter_ID", "type": "Text", "required": true},
+    {"name": "Repeats_Default", "type": "Number", "required": true, "decimals": 0},
+    {"name": "Repeats_Stability", "type": "Number", "required": true, "decimals": 0},
+    {"name": "Approved_Budget_Ceiling_USD", "type": "Number", "required": false, "decimals": 2},
+    {"name": "Actual_Cost_USD", "type": "Number", "required": false, "decimals": 4},
+    {"name": "Run_Status", "type": "Choice", "required": true, "indexed": true, "choices": ["Planned", "Outbound_Ready", "Running", "Ingested_Pending_Review", "Quarantined", "Calibrated", "Evidence_Locked", "Published"]},
+    {"name": "T18_Calibration_Complete", "type": "Boolean", "required": true},
+    {"name": "Parameter_Deviations", "type": "Note", "required": false}
+  ]
+}

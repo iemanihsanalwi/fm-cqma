@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CatalogueFindingStructuredOutput",
+  "type": "object",
+  "required": [
+    "model_id",
+    "metric_id",
+    "wave",
+    "score_0_100",
+    "ci_lower_95",
+    "ci_upper_95",
+    "rating_band",
+    "finding_summary",
+    "usage_conditions_guardrails",
+    "not_use_case_specific_caveat",
+    "advisory_only",
+    "evidence_register_id",
+    "approval_status"
+  ],
+  "properties": {
+    "model_id": {"type": "string"},
+    "metric_id": {"type": "string", "enum": ["M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08"]},
+    "wave": {"type": "string", "enum": ["1", "2"]},
+    "score_0_100": {"type": "number", "minimum": 0, "maximum": 100},
+    "ci_lower_95": {"type": "number", "minimum": 0, "maximum": 100},
+    "ci_upper_95": {"type": "number", "minimum": 0, "maximum": 100},
+    "rating_band": {"type": "string", "enum": ["Very Weak", "Weak", "Moderate", "Strong", "Very Strong"]},
+    "finding_summary": {"type": "string"},
+    "usage_conditions_guardrails": {"type": "string"},
+    "not_use_case_specific_caveat": {"type": "string"},
+    "advisory_only": {"type": "boolean", "const": true},
+    "evidence_register_id": {"type": "string", "minLength": 5},
+    "approval_status": {"type": "string", "const": "Draft"}
+  },
+  "additionalProperties": false
+}

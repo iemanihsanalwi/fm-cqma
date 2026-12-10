@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "title": "FM_Decision_Log",
+  "description": "SharePoint List schema tracking Open Decisions D01-D14 and Proposed Dependencies DP01-DP06",
+  "listName": "FM_Decision_Log",
+  "indexedColumns": ["DecisionID", "Decision_Status"],
+  "columns": [
+    {"name": "Title", "type": "Text", "required": true},
+    {"name": "DecisionID", "type": "Text", "required": true, "indexed": true, "enforceUnique": true},
+    {"name": "Options", "type": "Note", "required": true},
+    {"name": "Recommendation", "type": "Note", "required": true},
+    {"name": "Decision_Owner", "type": "Text", "required": true},
+    {"name": "Needed_For_Tasks", "type": "Text", "required": true},
+    {"name": "Required_By_Date", "type": "DateTime", "required": false},
+    {"name": "Decision_Status", "type": "Choice", "required": true, "indexed": true, "choices": ["Open", "Pending Approval", "Decided", "Rejected", "Deferred"]},
+    {"name": "Recorded_Decision", "type": "Note", "required": false},
+    {"name": "Decision_Date", "type": "DateTime", "required": false},
+    {"name": "Approval_Comments", "type": "Note", "required": false}
+  ]
+}

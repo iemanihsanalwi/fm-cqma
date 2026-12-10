@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "title": "FM_Model_Backlog",
+  "description": "SharePoint List schema for the 16-model Judge and Candidate register (Model Deployments sheet)",
+  "listName": "FM_Model_Backlog",
+  "indexedColumns": ["ModelID", "Wave", "Eligibility_Status"],
+  "columns": [
+    {"name": "Title", "type": "Text", "required": true},
+    {"name": "ModelID", "type": "Text", "required": true, "indexed": true, "enforceUnique": true},
+    {"name": "Lane", "type": "Choice", "required": true, "choices": ["Judge (not a candidate)", "1 Core internal-work comparators", "3 Legacy baseline", "2 Controlled alternatives", "2 Watchlist"]},
+    {"name": "Wave", "type": "Choice", "required": true, "indexed": true, "choices": ["0", "1", "2", "Watch"]},
+    {"name": "In_Foundry_Catalogue", "type": "Choice", "required": true, "choices": ["Yes", "No", "To check", "Unlikely"]},
+    {"name": "Deployment_Name", "type": "Text", "required": false},
+    {"name": "Deployment_Type", "type": "Choice", "required": false, "choices": ["Standard", "Data Zone", "Global Standard", "Provisioned", "Instant-Access", "TBD"]},
+    {"name": "Region", "type": "Text", "required": false},
+    {"name": "Version_Pinned", "type": "Text", "required": false},
+    {"name": "Content_Filter_ID", "type": "Text", "required": false},
+    {"name": "Input_Price_Per_1M_USD", "type": "Number", "required": false, "decimals": 4},
+    {"name": "Output_Price_Per_1M_USD", "type": "Number", "required": false, "decimals": 4},
+    {"name": "Price_Capture_Date", "type": "DateTime", "required": false},
+    {"name": "Tool_Calling_Supported", "type": "Choice", "required": false, "choices": ["Yes", "No", "To check"]},
+    {"name": "Eligibility_Status", "type": "Choice", "required": true, "indexed": true, "choices": ["Wave 1 Eligible", "Pending D13", "Approved", "Approved with Conditions", "Deferred", "Not Approved"]},
+    {"name": "Approved_Hosting_Route", "type": "Text", "required": false},
+    {"name": "Supported_Parameters_JSON", "type": "Note", "required": false},
+    {"name": "Notes", "type": "Note", "required": false}
+  ]
+}

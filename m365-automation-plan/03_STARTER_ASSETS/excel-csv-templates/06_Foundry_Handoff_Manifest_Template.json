@@ -1,0 +1,68 @@
+{
+  "manifest_version": "1.0",
+  "direction": "INBOUND_FROM_FOUNDRY",
+  "run_id": "RUN-20261210-W1-01",
+  "wave": 1,
+  "synthetic_data_attestation": {
+    "synthetic_only": true,
+    "purview_label": "Restricted - Synthetic",
+    "infosec_gate_t03_decision_id": "D01",
+    "excluded_paths_verified": true,
+    "excluded_folders": [
+      "StoreA_Inputs/Artefact_Log_Restricted",
+      "StoreA_Inputs/Held_Out_10pct"
+    ]
+  },
+  "identity_boundary": {
+    "source_environment": "Azure AI Foundry (Cloud CoE Separate Entra ID)",
+    "target_environment": "Corporate M365 SharePoint (FM-CQMA-Hub)",
+    "foundry_project_name": "fm-catalogue-eval",
+    "foundry_project_endpoint": "https://fm-catalogue-eval.services.ai.azure.com/api/projects/fm-eval",
+    "foundry_run_id": "fnd-run-20261210-001",
+    "operator_role": "SG-FM-CloudCoE"
+  },
+  "protocol_versions": {
+    "test_protocol_version": "v1.0",
+    "kb_version": "v1.0",
+    "kb_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "prompts_version": "v1.0",
+    "prompts_sha256": "8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4",
+    "system_prompt_version": "v1.0",
+    "judge_model_id": "MOD-00",
+    "judge_model_version": "gpt-judge-pinned-v1",
+    "second_judge_model_id": "MOD-00B",
+    "content_filter_id": "CF-BANK-STD-V1",
+    "d13_wave2_decision_status": "Not_Applicable_Wave_1"
+  },
+  "execution_window": {
+    "start_utc": "2026-12-10T09:00:00Z",
+    "end_utc": "2026-12-10T11:45:00Z",
+    "region": "southeastasia",
+    "repeats_default": 3,
+    "repeats_stability": 5,
+    "candidate_models": [
+      "MOD-01",
+      "MOD-02",
+      "MOD-03",
+      "MOD-04",
+      "MOD-05",
+      "MOD-06",
+      "MOD-07",
+      "MOD-08"
+    ]
+  },
+  "payload_files": [
+    {
+      "file_name": "raw_outputs.json",
+      "artifact_type": "StoreB_RawOutputs",
+      "record_count": 2560,
+      "sha256": "replace-with-actual-sha256-hex-digest"
+    },
+    {
+      "file_name": "eval_scores.json",
+      "artifact_type": "Foundry_Evaluator_Scores",
+      "record_count": 64,
+      "sha256": "replace-with-actual-sha256-hex-digest"
+    }
+  ]
+}

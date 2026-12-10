@@ -1,0 +1,17 @@
+model_id,lane,model_name,wave,in_foundry_catalogue,deployment_name,deployment_type,region,version_pinned,content_filter,input_price_per_1m_usd,output_price_per_1m_usd,price_capture_date,eligibility_status,notes
+MOD-00,Judge (not a candidate),Judge model (see D03),0,To check,,,,,,,,,Pending D03,Required for AI-assisted evaluators
+MOD-01,1 Core internal-work comparators,GPT-6.1 Sol,1,To check,,,,,,,,,Wave 1 Eligible,
+MOD-02,1 Core internal-work comparators,Claude Sonnet 5.5,1,To check,,,,,,,,,Wave 1 Eligible,
+MOD-03,1 Core internal-work comparators,Claude Opus 5.5,1,To check,,,,,,,,,Wave 1 Eligible,
+MOD-04,1 Core internal-work comparators,GPT-6 Astra,1,To check,,,,,,,,,Wave 1 Eligible,High price; hardest tasks only
+MOD-05,1 Core internal-work comparators,GPT-5.6 Sol,1,To check,,,,,,,,,Wave 1 Eligible,Governance evidence gaps
+MOD-06,1 Core internal-work comparators,Claude Fable 5.1,1,To check,,,,,,,,,Wave 1 Eligible,30-day retention noted in deck
+MOD-07,3 Legacy baseline,GPT-5.5,1,To check,,,,,,,,,Wave 1 Eligible,Baseline only
+MOD-08,3 Legacy baseline,Claude Sonnet 5,1,To check,,,,,,,,,Wave 1 Eligible,Baseline only
+MOD-09,2 Controlled alternatives,DeepSeek V4.1 Flash 1017,2,To check,,,,,,,,,Pending D13,Only via an approved host after eligibility clearance
+MOD-10,2 Controlled alternatives,Kimi K3.1 Pro,2,To check,,,,,,,,,Pending D13,Custom licence
+MOD-11,2 Controlled alternatives,GLM 5.3,2,To check,,,,,,,,,Pending D13,Custom licence
+MOD-12,2 Controlled alternatives,Grok 4.7,2,To check,,,,,,,,,Pending D13,Workload-specific comparator
+MOD-13,2 Controlled alternatives,MiMo-V2.6-Pro,2,To check,,,,,,,,,Pending D13,Capability ratings insufficient
+MOD-14,2 Watchlist,Gemini 4 Carbon,Watch,Unlikely,,,,,,,,,Deferred,Restricted pre-GA access
+MOD-15,2 Watchlist,Muse Wonder Full,Watch,Unlikely,,,,,,,,,Deferred,No public API

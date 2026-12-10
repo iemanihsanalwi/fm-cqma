@@ -1,0 +1,55 @@
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "type": "AdaptiveCard",
+  "version": "1.4",
+  "body": [
+    {
+      "type": "TextBlock",
+      "text": "Model Catalogue Sign-Off — Advisory Findings Only",
+      "weight": "Bolder",
+      "size": "Medium",
+      "color": "Good",
+      "wrap": true
+    },
+    {
+      "type": "FactSet",
+      "facts": [
+        {"title": "Run ID:", "value": "${RunID}"},
+        {"title": "Model:", "value": "${ModelName} (${Model_Version_Pinned})"},
+        {"title": "Evidence ID:", "value": "${EvidenceID}"},
+        {"title": "T18 Calibration Kappa:", "value": "${T18_Calibration_Kappa}"},
+        {"title": "Advisory Only:", "value": "Yes — No cross-metric average or pass/fail gate"}
+      ]
+    },
+    {
+      "type": "TextBlock",
+      "text": "Caveat Check: Results are bank-specific synthetic benchmarks, not use-case-specific. Use-case teams must perform further testing.",
+      "wrap": true,
+      "isSubtle": true
+    },
+    {
+      "type": "Input.ChoiceSet",
+      "id": "publishDecision",
+      "label": "Model Governance Approval",
+      "isRequired": true,
+      "style": "expanded",
+      "choices": [
+        {"title": "Approve & Publish to FM Model Catalogue", "value": "Approved"},
+        {"title": "Return Draft for Caveat / Guardrail Revision", "value": "Draft"}
+      ]
+    },
+    {
+      "type": "Input.Text",
+      "id": "governanceNotes",
+      "label": "Governance Review Notes / Required Guardrails",
+      "isMultiline": true
+    }
+  ],
+  "actions": [
+    {
+      "type": "Action.Submit",
+      "title": "Confirm Catalogue Decision",
+      "style": "positive"
+    }
+  ]
+}

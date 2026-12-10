@@ -1,0 +1,48 @@
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "type": "AdaptiveCard",
+  "version": "1.4",
+  "body": [
+    {
+      "type": "TextBlock",
+      "text": "FM Evaluation — Manual Review & Calibration Dispatch",
+      "weight": "Bolder",
+      "size": "Medium",
+      "color": "Attention",
+      "wrap": true
+    },
+    {
+      "type": "TextBlock",
+      "text": "You have been assigned blind manual review items for Task ${TaskRef} (Synthetic Bank Data Only).",
+      "wrap": true
+    },
+    {
+      "type": "FactSet",
+      "facts": [
+        {"title": "Run ID:", "value": "${RunID}"},
+        {"title": "Review Type:", "value": "${Review_Type}"},
+        {"title": "Metric:", "value": "${MetricID}"},
+        {"title": "Assigned Count:", "value": "${ItemCount}"},
+        {"title": "Due Date:", "value": "${DueDate}"}
+      ]
+    },
+    {
+      "type": "TextBlock",
+      "text": "Reminder: Confirm Synthetic_Verified = Yes before sharing any illustrative failure examples.",
+      "isSubtle": true,
+      "wrap": true
+    }
+  ],
+  "actions": [
+    {
+      "type": "Action.OpenUrl",
+      "title": "Open Microsoft Forms Scoring Sheet",
+      "url": "${FormsPreFilledURL}"
+    },
+    {
+      "type": "Action.OpenUrl",
+      "title": "Open SharePoint Review Queue",
+      "url": "${SharePointReviewerViewURL}"
+    }
+  ]
+}

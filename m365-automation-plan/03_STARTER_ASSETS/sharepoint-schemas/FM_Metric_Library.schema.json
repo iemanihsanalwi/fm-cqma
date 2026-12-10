@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "title": "FM_Metric_Library",
+  "description": "SharePoint List schema for the 8 cross-quality metrics (M01-M08, 100 total prompts)",
+  "listName": "FM_Metric_Library",
+  "indexedColumns": ["MetricID"],
+  "columns": [
+    {"name": "Title", "type": "Text", "required": true},
+    {"name": "MetricID", "type": "Text", "required": true, "indexed": true, "enforceUnique": true},
+    {"name": "Definition", "type": "Note", "required": true},
+    {"name": "Test_Design", "type": "Note", "required": true},
+    {"name": "Prompt_Count", "type": "Number", "required": true, "decimals": 0},
+    {"name": "Foundry_Builtin_Evaluators", "type": "Text", "required": false},
+    {"name": "Custom_Scorer_Needed", "type": "Note", "required": true},
+    {"name": "Scoring_0_100_Rule", "type": "Note", "required": true},
+    {"name": "Synthetic_Data_Needed", "type": "Note", "required": true},
+    {"name": "Watch_Outs", "type": "Note", "required": false}
+  ]
+}

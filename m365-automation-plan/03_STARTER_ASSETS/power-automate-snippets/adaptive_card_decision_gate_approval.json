@@ -1,0 +1,63 @@
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "type": "AdaptiveCard",
+  "version": "1.4",
+  "body": [
+    {
+      "type": "TextBlock",
+      "text": "FM Cross-Quality Evaluation — Governance Decision Gate",
+      "weight": "Bolder",
+      "size": "Medium",
+      "color": "Accent",
+      "wrap": true
+    },
+    {
+      "type": "FactSet",
+      "facts": [
+        {"title": "Decision ID:", "value": "${DecisionID}"},
+        {"title": "Needed For:", "value": "${Needed_For_Tasks}"},
+        {"title": "Owner(s):", "value": "${Decision_Owner}"},
+        {"title": "Required By:", "value": "${Required_By_Date}"}
+      ]
+    },
+    {
+      "type": "TextBlock",
+      "text": "Question: ${Title}",
+      "weight": "Bolder",
+      "wrap": true
+    },
+    {
+      "type": "TextBlock",
+      "text": "Recommended Option: ${Recommendation}",
+      "wrap": true,
+      "spacing": "Small"
+    },
+    {
+      "type": "Input.ChoiceSet",
+      "id": "decisionOutcome",
+      "label": "Governance Decision",
+      "isRequired": true,
+      "style": "expanded",
+      "choices": [
+        {"title": "Approve Recommended Option", "value": "Decided"},
+        {"title": "Approve with Conditions (specify below)", "value": "Decided_Conditional"},
+        {"title": "Defer Pending Review (InfoSec / Procurement / Legal)", "value": "Deferred"},
+        {"title": "Reject / Not Approved", "value": "Rejected"}
+      ]
+    },
+    {
+      "type": "Input.Text",
+      "id": "hostingRoute",
+      "label": "Approved Hosting Route / Conditions (Mandatory for Wave 2 D13)",
+      "isMultiline": true,
+      "placeholder": "e.g., Authorised Microsoft Foundry regional deployment only; provider terms archived."
+    }
+  ],
+  "actions": [
+    {
+      "type": "Action.Submit",
+      "title": "Submit Governance Decision",
+      "style": "positive"
+    }
+  ]
+}

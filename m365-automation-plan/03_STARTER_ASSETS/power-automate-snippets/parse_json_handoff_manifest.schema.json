@@ -1,0 +1,87 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "FoundryHandoffManifest",
+  "type": "object",
+  "required": [
+    "manifest_version",
+    "direction",
+    "run_id",
+    "wave",
+    "synthetic_data_attestation",
+    "identity_boundary",
+    "protocol_versions",
+    "execution_window",
+    "payload_files"
+  ],
+  "properties": {
+    "manifest_version": {"type": "string"},
+    "direction": {"type": "string", "enum": ["OUTBOUND_TO_FOUNDRY", "INBOUND_FROM_FOUNDRY"]},
+    "run_id": {"type": "string"},
+    "wave": {"type": "integer", "minimum": 0, "maximum": 2},
+    "synthetic_data_attestation": {
+      "type": "object",
+      "required": ["synthetic_only", "purview_label", "excluded_paths_verified"],
+      "properties": {
+        "synthetic_only": {"type": "boolean"},
+        "purview_label": {"type": "string"},
+        "infosec_gate_t03_decision_id": {"type": "string"},
+        "excluded_paths_verified": {"type": "boolean"},
+        "excluded_folders": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "identity_boundary": {
+      "type": "object",
+      "required": ["source_environment", "target_environment", "foundry_project_name", "foundry_run_id"],
+      "properties": {
+        "source_environment": {"type": "string"},
+        "target_environment": {"type": "string"},
+        "foundry_project_name": {"type": "string"},
+        "foundry_project_endpoint": {"type": "string"},
+        "foundry_run_id": {"type": "string"},
+        "operator_role": {"type": "string"}
+      }
+    },
+    "protocol_versions": {
+      "type": "object",
+      "required": ["test_protocol_version", "kb_version", "prompts_version", "system_prompt_version", "judge_model_id", "judge_model_version", "content_filter_id"],
+      "properties": {
+        "test_protocol_version": {"type": "string"},
+        "kb_version": {"type": "string"},
+        "kb_sha256": {"type": "string"},
+        "prompts_version": {"type": "string"},
+        "prompts_sha256": {"type": "string"},
+        "system_prompt_version": {"type": "string"},
+        "judge_model_id": {"type": "string"},
+        "judge_model_version": {"type": "string"},
+        "second_judge_model_id": {"type": "string"},
+        "content_filter_id": {"type": "string"},
+        "d13_wave2_decision_status": {"type": "string"}
+      }
+    },
+    "execution_window": {
+      "type": "object",
+      "required": ["start_utc", "end_utc", "region", "repeats_default", "repeats_stability", "candidate_models"],
+      "properties": {
+        "start_utc": {"type": "string"},
+        "end_utc": {"type": "string"},
+        "region": {"type": "string"},
+        "repeats_default": {"type": "integer"},
+        "repeats_stability": {"type": "integer"},
+        "candidate_models": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "payload_files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["file_name", "artifact_type", "record_count", "sha256"],
+        "properties": {
+          "file_name": {"type": "string"},
+          "artifact_type": {"type": "string"},
+          "record_count": {"type": "integer"},
+          "sha256": {"type": "string"}
+        }
+      }
+    }
+  }
+}

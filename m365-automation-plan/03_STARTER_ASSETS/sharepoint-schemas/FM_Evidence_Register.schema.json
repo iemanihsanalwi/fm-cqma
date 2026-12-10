@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "title": "FM_Evidence_Register",
+  "description": "SharePoint List schema for immutable audit proof (T41, T46, D12)",
+  "listName": "FM_Evidence_Register",
+  "indexedColumns": ["EvidenceID", "RunID", "ModelID"],
+  "columns": [
+    {"name": "Title", "type": "Text", "required": true},
+    {"name": "EvidenceID", "type": "Text", "required": true, "indexed": true, "enforceUnique": true},
+    {"name": "RunID", "type": "Text", "required": true, "indexed": true},
+    {"name": "ModelID", "type": "Text", "required": true, "indexed": true},
+    {"name": "Model_Version_Pinned", "type": "Text", "required": true},
+    {"name": "KB_Version", "type": "Text", "required": true},
+    {"name": "Prompts_Version", "type": "Text", "required": true},
+    {"name": "System_Prompt_Version", "type": "Text", "required": true},
+    {"name": "Judge_Model_Version", "type": "Text", "required": true},
+    {"name": "Run_Execution_Date", "type": "DateTime", "required": true},
+    {"name": "StoreB_RawOutputs_URL", "type": "URL", "required": true},
+    {"name": "T18_Calibration_Kappa", "type": "Number", "required": false, "decimals": 3},
+    {"name": "Reviewer_Signoff", "type": "Text", "required": true},
+    {"name": "Retention_Label_Applied", "type": "Text", "required": true}
+  ]
+}

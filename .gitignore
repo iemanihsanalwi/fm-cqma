@@ -1,0 +1,10 @@
+# Exclude source Excel and PowerPoint files
+*.xlsx
+*.xls
+*.xlsm
+*.pptx
+*.ppt
+*.pptm
+
+# Exclude Microsoft Office temporary lock files
+~$*

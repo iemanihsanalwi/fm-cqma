@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "title": "FM_Catalogue_Findings",
+  "description": "SharePoint List schema for published advisory-only Model Catalogue findings (T42, T47)",
+  "listName": "FM_Catalogue_Findings",
+  "indexedColumns": ["ModelID", "MetricID", "Approval_Status"],
+  "columns": [
+    {"name": "Title", "type": "Text", "required": true},
+    {"name": "ModelID", "type": "Text", "required": true, "indexed": true},
+    {"name": "MetricID", "type": "Text", "required": true, "indexed": true},
+    {"name": "Wave", "type": "Choice", "required": true, "choices": ["1", "2"]},
+    {"name": "Rating_Band", "type": "Choice", "required": true, "choices": ["Very Weak", "Weak", "Moderate", "Strong", "Very Strong"]},
+    {"name": "Score_0_100", "type": "Number", "required": true, "decimals": 2},
+    {"name": "Finding_Summary", "type": "Note", "required": true},
+    {"name": "Usage_Conditions_Guardrails", "type": "Note", "required": true},
+    {"name": "Not_Use_Case_Specific_Caveat", "type": "Note", "required": true},
+    {"name": "Advisory_Only", "type": "Boolean", "required": true},
+    {"name": "EvidenceID", "type": "Text", "required": true},
+    {"name": "Approval_Status", "type": "Choice", "required": true, "indexed": true, "choices": ["Draft", "Pending Governance", "Approved", "Superseded"]},
+    {"name": "Approved_By", "type": "Text", "required": false},
+    {"name": "Approved_Date", "type": "DateTime", "required": false}
+  ]
+}

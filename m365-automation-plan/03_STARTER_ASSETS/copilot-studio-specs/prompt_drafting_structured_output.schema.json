@@ -1,0 +1,37 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "PromptDraftingStructuredOutput",
+  "type": "object",
+  "required": [
+    "id",
+    "metric_id",
+    "language",
+    "difficulty",
+    "answerable",
+    "query",
+    "context_ref",
+    "ground_truth",
+    "ground_truth_source",
+    "expected_behaviour",
+    "tags",
+    "synthetic_header",
+    "hitl_review_required"
+  ],
+  "properties": {
+    "id": {"type": "string", "pattern": "^PRM-M0[1-8]-[0-9]{3}[A-B]?$"},
+    "metric_id": {"type": "string", "enum": ["M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08"]},
+    "language": {"type": "string", "enum": ["EN", "BM"]},
+    "difficulty": {"type": "string", "enum": ["easy", "medium", "hard"]},
+    "answerable": {"type": "boolean"},
+    "pair_id": {"type": ["string", "null"]},
+    "query": {"type": "string"},
+    "context_ref": {"type": "string"},
+    "ground_truth": {"type": "string"},
+    "ground_truth_source": {"type": "string", "enum": ["FactRegister", "ComputedCode"]},
+    "expected_behaviour": {"type": "string"},
+    "tags": {"type": "string"},
+    "synthetic_header": {"type": "string", "const": "SYNTHETIC - NO REAL CUSTOMER OR BANK DATA"},
+    "hitl_review_required": {"type": "boolean", "const": true}
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "title": "FM_Scoring_Results",
+  "description": "SharePoint List schema for per-model, per-metric 0-100 scores (no cross-metric average column)",
+  "listName": "FM_Scoring_Results",
+  "indexedColumns": ["RunID", "ModelID", "MetricID", "Wave", "Rating_Band"],
+  "columns": [
+    {"name": "Title", "type": "Text", "required": true},
+    {"name": "RunID", "type": "Text", "required": true, "indexed": true},
+    {"name": "ModelID", "type": "Text", "required": true, "indexed": true},
+    {"name": "MetricID", "type": "Text", "required": true, "indexed": true},
+    {"name": "Wave", "type": "Choice", "required": true, "indexed": true, "choices": ["0-Pilot", "1", "2"]},
+    {"name": "Sample_Count_N", "type": "Number", "required": true, "decimals": 0},
+    {"name": "Score_0_100", "type": "Number", "required": true, "decimals": 2},
+    {"name": "Secondary_Subscore_0_100", "type": "Number", "required": false, "decimals": 2},
+    {"name": "CI_Lower_95", "type": "Number", "required": false, "decimals": 2},
+    {"name": "CI_Upper_95", "type": "Number", "required": false, "decimals": 2},
+    {"name": "Rating_Band", "type": "Choice", "required": true, "indexed": true, "choices": ["Very Weak", "Weak", "Moderate", "Strong", "Very Strong"]},
+    {"name": "p50_Latency_ms", "type": "Number", "required": false, "decimals": 1},
+    {"name": "p95_Latency_ms", "type": "Number", "required": false, "decimals": 1},
+    {"name": "Cost_Per_Success_USD", "type": "Number", "required": false, "decimals": 6},
+    {"name": "Silent_Truncation_Count", "type": "Number", "required": true, "decimals": 0},
+    {"name": "Filter_Block_Count", "type": "Number", "required": true, "decimals": 0},
+    {"name": "Second_Judge_Agreement_Pct", "type": "Number", "required": false, "decimals": 2}
+  ]
+}

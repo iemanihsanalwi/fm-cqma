@@ -1,0 +1,153 @@
+# Guide 02: Power Automate Cloud Flows Implementation Guide
+
+**Audience:** Citizen Developer / Solutions Engineer working in the browser at `https://make.powerautomate.com`.  
+**DLP Constraint:** Use **ONLY Standard M365 Business connectors** (`SharePoint`, `Microsoft Teams`, `Approvals`, `Office 365 Outlook`, `Excel Online (Business)`, `Microsoft Forms`, `Office 365 Users`, `Data Operations`, `Control`). Zero HTTP/Premium/3rd-party connectors.
+
+---
+
+## Pre-Flight: Solution Setup & DLP Verification
+
+1. Go to `make.powerautomate.com` -> Select your corporate **Environment** (top-right).
+2. Click **Solutions** -> **+ New solution** -> Display name: `FM-CQMA-Automation`, Publisher: your Bank CoE publisher (or Default Publisher), Version: `1.0.0.0`.
+3. Verify your tenant DLP policy allows `SharePoint`, `Teams`, `Approvals`, `Excel Online (Business)`, `Forms`, and `Outlook` in the same **Business** data group before building.
+4. For every **Scope** action used in Error Handling below, apply this standard **Try / Catch / Finally** pattern:
+   - `Scope_Try`: Main business logic.
+   - `Scope_Catch`: Click `...` -> **Configure run after** -> Check **has failed**, **is skipped**, **has timed out**. Inside `Scope_Catch`, post an error Adaptive Card/message to the Eval Team Teams channel using `result('Scope_Try')` (exact expression in `power_automate_expressions_reference.md`) and terminate with **Failed**.
+   - `Scope_Finally`: Click `...` -> **Configure run after** -> Check all 4 statuses (**is successful**, **has failed**, **is skipped**, **has timed out**). Write audit log status to `FM_Evaluation_Runs` or `FM_Decision_Log`.
+
+---
+
+## Flow 1: `FM-01-Intake-and-Decision-Gate`
+
+**Covers Tasks:** `T01`, `T02`, `T03`, `T04`, `T06`, `T10`, `T11`, `T15`, `T16`, `T17`, `T35`, `T38` (Gates `D01`–`D14`).
+
+1. Inside Solution `FM-CQMA-Automation`, click **+ New** -> **Automation** -> **Cloud flow** -> **Automated**.
+2. **Trigger:** `SharePoint - When an item is created or modified` -> Site: `FM-CQMA-Hub`, List: `FM_Decision_Log`.
+3. **Trigger Condition** (Settings -> Trigger conditions):
+   `@equals(triggerOutputs()?['body/Decision_Status/Value'],'Pending Approval')`
+   *(Prevents infinite loop when the flow updates the item back to `Decided` or `Rejected`.)*
+4. **Action 1 (`Switch` on `DecisionID`):**
+   - **Case `D13` (Wave 2 Eligibility & Hosting Route — `T38`):**
+     - **Action:** `Approvals - Start and wait for an approval` -> Approval type: **Approve/Reject - Everyone must approve** -> Assigned to: Model Governance Lead; InfoSec Lead; Procurement Lead; Cloud CoE Lead.
+     - **Parallel/Follow-up Card:** `Teams - Post card in a chat or channel` using `03_STARTER_ASSETS/power-automate-snippets/adaptive_card_decision_gate_approval.json`.
+   - **Case `D11` (Budget Ceiling — `T35`):** Assign to `Finance Lead; Zoltan Cseh`.
+   - **Default Case (`D01`–`D10`, `D12`, `D14`):** Assign to `Decision_Owner` column from `FM_Decision_Log`.
+5. **Action 2 (`Condition` on `Outcome eq 'Approve'`):**
+   - **If Yes:** `SharePoint - Update item` on `FM_Decision_Log` setting `Decision_Status = 'Decided'`, `Decision_Date = utcNow()`, `Approval_Comments = body('Start_and_wait_for_an_approval')?['responseSummary']`.
+   - **If Yes AND `DecisionID eq 'D13'`:** `SharePoint - Get items` on `FM_Model_Backlog` with Filter Query `Wave eq '2'` -> `Apply to each` -> Update `Eligibility_Status = 'Approved'` and `Approved_Hosting_Route`.
+   - **If No:** Update `Decision_Status = 'Rejected'` and notify `Zoltan Cseh` via Teams.
+
+---
+
+## Flow 2: `FM-02-KB-and-Prompt-Freeze-Approval`
+
+**Covers Tasks:** `T20`, `T25`, `T28`, `T29`, `T31` (Store A Freeze & Outbound Handoff Generation).
+
+1. **Trigger:** `SharePoint - For a selected file` (or `When a file is created or modified (properties only)` on `StoreA_Inputs` where `Freeze_Requested eq true`).
+2. **Action 1 (`Scope_Try` - Pre-Freeze Validation):**
+   - `SharePoint - Get files (properties only)` on `StoreA_Inputs` with Filter Query `FSObjType eq 0 and Asset_Status eq 'Ready_For_Freeze'`.
+   - `Filter array`: Check every file has `Synthetic_Verified eq true` AND path does **not** contain `Artefact_Log_Restricted` and does **not** contain `Held_Out_10pct`.
+   - `Condition`: If any file fails `Synthetic_Verified`, terminate with `Cancelled` and post Teams warning to `Zoltan Cseh`.
+3. **Action 2 (Dual-Control Approval):**
+   - `Approvals - Start and wait for an approval` (Everyone must approve: **Business SME / Peer Reviewer** + **Model Governance Lead**).
+4. **Action 3 (Copy to Frozen Folder & Generate Outbound Manifest):**
+   - `Apply to each` (Concurrency = ON, Degree of Parallelism = **4**): `SharePoint - Copy file` into `StoreA_Inputs/KB_Documents_v1_0/` or `Prompt_Sets/v1_0/` AND copy safe bundle into `Handoff_Staging/Outbound_To_Foundry/<RunID>/`.
+   - `Compose`: Build `manifest.json` matching `06_Foundry_Handoff_Manifest_Template.json` with `direction: "OUTBOUND_TO_FOUNDRY"`, `excluded_paths_verified: true`.
+   - `SharePoint - Create file` in `Handoff_Staging/Outbound_To_Foundry/<RunID>/manifest.json`.
+5. **Action 4 (Immutable Read-Only Lock via Standard SharePoint Connector):**
+   - `SharePoint - Send an HTTP request to SharePoint`:
+     - Method: `POST`
+     - Uri: `_api/web/lists/getbytitle('StoreA_Inputs')/items(<ItemID>)/breakroleinheritance(copyRoleAssignments=false,clearSubscopes=true)`
+     - Follow with `POST` adding `SG-FM-Governance` and `SG-FM-EvalTeam` with Role Definition ID `1073741826` (Read) — exact REST payload in `power_automate_expressions_reference.md`.
+6. **Action 5 (Notify Cloud CoE):**
+   - `Teams - Post message in a chat or channel` notifying `SG-FM-CloudCoE` that `<RunID>` Outbound Bundle is ready for Phase 2 pickup.
+
+---
+
+## Flow 3: `FM-03-Foundry-Inbound-Ingest-and-Validate`
+
+**Covers Tasks:** `T19`, `T34`, `T36`, `T37`, `T39`, `T45` (Inbound Foundry Bridge, Store B Immutability & 0–100 Aggregation).
+
+1. **Trigger:** `SharePoint - When a file is created (properties only)` in `Handoff_Staging` where `Folder path` contains `Inbound_From_Foundry/` AND `File name with extension` equals `manifest.json`.
+   - **Concurrency Control:** Trigger Settings -> Concurrency Control = **ON**, Degree of Parallelism = **1** (prevents race conditions on Excel writes).
+2. **Action 1 (`Scope_Try` - Read & Parse Manifest):**
+   - `SharePoint - Get file content` (`manifest.json`).
+   - `Data Operations - Parse JSON` using `03_STARTER_ASSETS/power-automate-snippets/parse_json_handoff_manifest.schema.json`.
+3. **Action 2 (Security & Methodology Gate Checks):**
+   - `SharePoint - Get item` on `FM_Evaluation_Runs` matching `RunID`.
+   - If `wave eq 2`: `SharePoint - Get items` on `FM_Decision_Log` (`DecisionID eq 'D13'`) -> Assert `Decision_Status eq 'Decided'`.
+   - Assert `body('Parse_JSON')?['judge_model_id']` is non-empty, matches `FM_Evaluation_Runs.Judge_Model_ID`, and is NOT in `candidate_models`.
+   - Assert `body('Parse_JSON')?['content_filter_id']` equals `FM_Evaluation_Runs.Content_Filter_ID`.
+   - **If ANY check fails:** Call `Scope_Quarantine` -> `SharePoint - Move file` for all files in folder to `Handoff_Staging/Quarantine_Invalid/<RunID>/`, update `FM_Evaluation_Runs.Run_Status = 'Quarantined'`, alert Eval Team + Cloud CoE, and Terminate (`Failed`).
+4. **Action 3 (Ingest `raw_outputs.json` & Lock Store B):**
+   - `SharePoint - Get file content` (`raw_outputs.json`) -> `Parse JSON` using `parse_json_raw_output_record.schema.json`.
+   - `SharePoint - Copy file` (`raw_outputs.json` & `manifest.json`) to `StoreB_RawOutputs/<RunID>/<ModelID>/`.
+   - `Send an HTTP request to SharePoint` to break role inheritance and lock `StoreB_RawOutputs` files to **Read-Only (`1073741826`)**.
+   - Check each record for `finish_reason eq 'length'` (Silent Truncation) or `content_filter_triggered eq true` (Filter Block) -> Increment `Truncation_Count` and `Filter_Block_Count` variables (logged as findings, never errors!).
+5. **Action 4 (Ingest `eval_scores.json` & Convert to 0–100):**
+   - `SharePoint - Get file content` (`eval_scores.json`) -> `Parse JSON` using `parse_json_eval_score_record.schema.json`.
+   - `Apply to each` (**Concurrency = ON, Degree of Parallelism = 1** because Excel Online locks files under parallel writes):
+     - Convert raw score to 0–100 using exact WDL expression (e.g., Likert 1–5: `mul(sub(float(items('Apply_to_each')?['raw_score']),1),25)`).
+     - `SharePoint - Create item` in `FM_Scoring_Results` (Retry Policy: **Exponential**, Count: **4**, Interval: `PT10S`, Max Interval: `PT5M`).
+     - `Excel Online (Business) - Add a row into a table` on `StoreC_Published_Reports/Consolidated_Scorecard.xlsx` -> Table `tbl_MetricScores` (Retry Policy: **Exponential**, Count: **4**, Interval: `PT15S`).
+6. **Action 5 (Chain to Manual Review):**
+   - Update `FM_Evaluation_Runs.Run_Status = 'Ingested_Pending_Review'`.
+   - Call child flow or create trigger item for `FM-04-Manual-Review-and-Calibration-Dispatch`.
+
+---
+
+## Flow 4: `FM-04-Manual-Review-and-Calibration-Dispatch`
+
+**Covers Tasks:** `T18` (30-item human calibration & 20% 2nd judge), `M02`/`M07` manual checks, `T40` (Error analysis).
+
+1. **Trigger:** `SharePoint - When an item is created or modified` on `FM_Evaluation_Runs` with Trigger Condition `@equals(triggerOutputs()?['body/Run_Status/Value'],'Ingested_Pending_Review')`.
+2. **Action 1 (Select Samples for Review):**
+   - `SharePoint - Get items` on `FM_Scoring_Results` with Filter Query `RunID eq '<RunID>'` and **Pagination = ON (Threshold = 5000)**.
+   - `Filter array` Branch A: Low-scoring/failed items (`Score_0_100 lt 60` or `Silent_Truncation eq true` or `Filter_Blocked eq true`) -> For `T40` Error Analysis.
+   - `Filter array` Branch B: First 30 AI-judged items per metric (sorted deterministically by `PromptID`) -> For `T18` Judge Calibration.
+   - `Filter array` Branch C: Every 5th item (`mod(index, 5) eq 0`, 20% sample) -> For `Step 7.3` Second Judge check.
+3. **Action 2 (Create Review Queue & Dispatch Teams Adaptive Card):**
+   - `Apply to each` (Concurrency = 4): `SharePoint - Create item` in `FM_Manual_Reviews` with `Review_Status = 'Assigned'` and **blind** fields (hide candidate `Model_Name` from Reviewer view where configured).
+   - `Teams - Post card in a chat or channel` using `03_STARTER_ASSETS/power-automate-snippets/adaptive_card_manual_review_dispatch.json` linking directly to the Microsoft Form (`FM-CQMA Manual Scoring & Calibration Form`).
+4. **Companion Sub-Flow (`FM-04b-Capture-Forms-Response`):**
+   - **Trigger:** `Microsoft Forms - When a new response is submitted`.
+   - `Microsoft Forms - Get response details`.
+   - `SharePoint - Update item` on `FM_Manual_Reviews` setting `Human_Score_0_100`, `Failure_Category`, `Synthetic_Verified`, `Reviewer_Notes`, `Review_Status = 'Completed'`.
+
+---
+
+## Flow 5: `FM-05-Evidence-Register-and-Catalogue-Publish`
+
+**Covers Tasks:** `T41`, `T42`, `T46`, `T47` (Immutable Evidence Register + Advisory-Only Catalogue Gate).
+
+1. **Trigger:** `SharePoint - For a selected item` on `FM_Evaluation_Runs` (or automated when all `FM_Manual_Reviews` for `RunID` equal `Completed`).
+2. **Action 1 (Mandatory Completeness Validation — `T41`/`T46`):**
+   - Verify non-empty: `KB_Version`, `Prompts_Version`, `System_Prompt_Version`, `Judge_Model_Version`, `StoreB_Folder_URI`, `T18_Calibration_Complete eq true`.
+   - If any field is missing, post Teams error card and Terminate (`Failed`).
+3. **Action 2 (Write Immutable Evidence Register Record):**
+   - `SharePoint - Create item` in `FM_Evidence_Register`.
+   - `SharePoint - Send an HTTP request to SharePoint` to break inheritance and set item to **Read-Only** for all groups except Site Collection Admin.
+4. **Action 3 (Model Governance Catalogue Sign-off — `T42`/`T47`):**
+   - `Teams - Post adaptive card and wait for a response` using `adaptive_card_catalogue_publish_signoff.json` assigned to `SG-FM-Governance`.
+   - Verify the payload explicitly contains `Advisory_Only = true` and `Not_Use_Case_Specific_Caveat` is non-empty, and **no overall cross-metric average** is present.
+5. **Action 4 (Publish to Catalogue):**
+   - `Apply to each` over the 8 per-metric findings: `SharePoint - Create item` / `Update item` in `FM_Catalogue_Findings` with `Approval_Status = 'Approved'`, `EvidenceID = <new ID>`.
+   - `Excel Online - Run script` or `SharePoint - Update file properties` on `StoreC_Published_Reports` to trigger Power BI scheduled refresh notification.
+
+---
+
+## Flow 6: `FM-06-Rerun-Triggers-and-SLA-Monitor`
+
+**Covers Tasks:** `T02`, `T43`, `T44` (Re-run Triggers, Overdue Decisions `R01`, Spend Alerts `D11`).
+
+1. **Trigger:** `Schedule - Recurrence` -> Interval: `1`, Frequency: `Day` (run at `08:00` local time; weekly summary branch runs on Mondays using `equals(dayOfWeek(utcNow()), 1)`).
+2. **Branch 1 (Re-run Trigger Detection — `T43`):**
+   - `SharePoint - Get items` on `FM_Model_Backlog` (`Wave ne 'Watch'`) and `FM_Evidence_Register`.
+   - Check for: (a) `Model_Version_Pinned` changed vs last Evidence Register entry, (b) `Judge_Version` changed (flags **ALL** historical models for re-scoring!), (c) `KB_Version` or `Prompts_Version` incremented, (d) `Deprecation_Date` within 30 days, or (e) `Last_Eval_Date` > 180 days ago.
+   - If triggered: Post Re-Run Alert to Teams with estimated token cost from `FM_Model_Backlog`.
+3. **Branch 2 (Open Decision & Overdue Task Escalation — `R01` / `R02`):**
+   - `SharePoint - Get items` on `FM_Decision_Log` where `Decision_Status eq 'Open'` and `Required_By_Date le addDays(utcNow(), 7)`.
+   - Post digest Adaptive Card to `SG-FM-Governance` and `SG-FM-CloudCoE` channels.
+4. **Branch 3 (Budget Ceiling Monitor — `T44` / `D11`):**
+   - `SharePoint - Get items` on `FM_Evaluation_Runs` where `Run_Status eq 'Running' or Run_Status eq 'Ingested_Pending_Review'`.
+   - Sum `Actual_Cost_USD` against `Approved_Budget_Ceiling_USD`; if >= 80%, email Finance + `Zoltan Cseh` immediately via `Office 365 Outlook - Send an email (V2)`.
