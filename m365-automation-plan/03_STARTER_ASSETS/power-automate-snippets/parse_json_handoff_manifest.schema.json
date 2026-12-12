@@ -74,11 +74,12 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["file_name", "artifact_type", "record_count", "sha256"],
+        "required": ["file_name", "artifact_type", "record_count", "byte_size", "sha256"],
         "properties": {
           "file_name": {"type": "string"},
           "artifact_type": {"type": "string"},
           "record_count": {"type": "integer"},
+          "byte_size": {"type": "integer", "minimum": 1},
           "sha256": {"type": "string"}
         }
       }

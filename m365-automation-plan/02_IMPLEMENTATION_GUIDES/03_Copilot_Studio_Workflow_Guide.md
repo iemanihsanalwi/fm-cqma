@@ -64,7 +64,7 @@ Refer to `03_STARTER_ASSETS/copilot-studio-specs/topic_specs_and_io_schemas.json
   1. Ask clarifying questions for `varMetricID`, `varDifficulty`, `varLanguage`, and `varFactID`.
   2. Add a **Create generative answers / Prompt** node configured with **JSON Output** using `03_STARTER_ASSETS/copilot-studio-specs/prompt_drafting_structured_output.schema.json`.
   3. Require `synthetic_header: "SYNTHETIC - NO REAL CUSTOMER OR BANK DATA"`, `ground_truth_source: "FactRegister" | "ComputedCode"`, and `hitl_review_required: true`.
-  4. **Tool Call (Agent Flow):** `CS-Tool-Save-Draft-Prompt` writes the draft row to `FM-CQMA-Hub` (`StoreA_Inputs/Prompt_Sets/Draft_Prompts.xlsx` via `Excel Online - Add a row` with flow concurrency = 1) and informs the user that **human SME peer review (`T31`) is required before freeze**.
+  4. **Tool Call (Agent Flow):** `CS-Tool-Save-Draft-Prompt` creates a new item in SharePoint List `FM_Prompt_Drafts` (`SharePoint - Create item`, `Review_Status = "Draft"`, `Author_Email = System.User.Email`) — replacing Excel row appends to eliminate multi-SME lock conflicts — and informs the user that **human SME peer review (`T31`) is required before `FM-02` freeze**.
 
 ### Topic 4: `Advisory_Catalogue_Finding_Drafter` (`T40`, `T42`, `T47`)
 - **Purpose:** Turn verified `FM_Scoring_Results` and `T40` error-analysis notes into compliant Catalogue prose.

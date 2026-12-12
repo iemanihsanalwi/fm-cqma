@@ -17,6 +17,8 @@ Before creating the site, raise an internal IT access request for **5 Entra ID S
 | `SG-FM-CloudCoE` | Cloud CoE Foundry Operators | Read on `Handoff_Staging/Outbound_To_Foundry`; Contribute without Delete on `Inbound_From_Foundry` |
 | `SG-FM-CatalogueReaders` | General Bank AI / Use-Case Builders | Read-Only on `FM_Catalogue_Findings` & `StoreC_Published_Reports` |
 
+**Step 1.1 — Record Entra ID Group Object IDs (GUIDs):** When IT provisions the 5 `SG-FM-*` Entra Security Groups, record each group's **Object ID (GUID)** from Entra ID / IT confirmation. Flows `FM-02`, `FM-03`, and `FM-05` require `c:0t.c|tenant|<OBJECT_ID>` with `_api/web/ensureuser` to assign item-level Read-Only permissions cleanly.
+
 ---
 
 ## Step 2: Create the SharePoint Communication / Team Site
@@ -90,18 +92,19 @@ On `StoreA_Inputs`, `StoreB_RawOutputs`, and `Handoff_Staging`, add these column
 
 ---
 
-## Step 5: Create the 8 SharePoint Lists
+## Step 5: Create the 9 SharePoint Lists
 
-In **Site contents** -> **+ New** -> **List** -> **Blank list**, create all 8 lists using the exact internal/display column names and types defined in [`SHAREPOINT_LIST_SCHEMAS.md`](../03_STARTER_ASSETS/sharepoint-schemas/SHAREPOINT_LIST_SCHEMAS.md):
+In **Site contents** -> **+ New** -> **List** -> **Blank list**, create all 9 lists using the exact internal/display column names and types defined in [`SHAREPOINT_LIST_SCHEMAS.md`](../03_STARTER_ASSETS/sharepoint-schemas/SHAREPOINT_LIST_SCHEMAS.md):
 
 1. `FM_Model_Backlog` (16-model register from `Model Deployments`)
 2. `FM_Metric_Library` (8 cross-quality metrics from `Metric Plan`)
-3. `FM_Evaluation_Runs` (Run config, Wave, Judge ID, Filter ID, Budget, Status)
+3. `FM_Evaluation_Runs` (Run config, Wave, Judge ID, Filter ID, Budget, Status including `Locking_Evidence`)
 4. `FM_Scoring_Results` (0–100 scores, CIs, rating bands, p50/p95 latency, cost — **NO cross-metric average column**)
-5. `FM_Manual_Reviews` (T18 30-item human calibration, 20% 2nd-judge checks, T40 error analysis)
+5. `FM_Manual_Reviews` (T18 human calibration, M02/M07 blind scoring, T40 error analysis — includes `Dedupe_Key`, `Pair_ID`, and inline prompt/response text for the Blind Reviewer Power App)
 6. `FM_Evidence_Register` (Immutable audit proof linking KB/Prompt/System/Judge versions & Store B paths — **Break inheritance: `Contribute without Delete` + Flow `FM-05` Read-Only item lock**)
 7. `FM_Decision_Log` (`D01`–`D14` open decisions & `DP01`–`DP06` dependency gates)
 8. `FM_Catalogue_Findings` (Published advisory ratings, caveats, guardrails — **Break inheritance: `SG-FM-CatalogueReaders` = Read only**, view filtered to `Approval_Status = Approved`)
+9. `FM_Prompt_Drafts` (Multi-SME Copilot Studio prompt drafting & `T31` peer review queue — replaces Excel drafting locks)
 
 ---
 
@@ -112,10 +115,11 @@ In `FM_Scoring_Results`, `FM_Manual_Reviews`, and `FM_Evaluation_Runs`, wave run
 2. Scroll down and click **Indexed columns** -> **Create a new index**.
 3. Create separate indexes on:
    - `FM_Scoring_Results`: `RunID`, `ModelID`, `MetricID`, `Wave`, `Rating_Band`
-   - `FM_Manual_Reviews`: `RunID`, `MetricID`, `Review_Type`, `Review_Status`
+   - `FM_Manual_Reviews`: `RunID`, `MetricID`, `Review_Type`, `Review_Status`, `Dedupe_Key` (Enforce unique values), `Pair_ID`
    - `FM_Evaluation_Runs`: `RunID`, `Wave`, `Run_Status`
    - `FM_Evidence_Register`: `EvidenceID`, `RunID`, `ModelID`
    - `FM_Catalogue_Findings`: `ModelID`, `MetricID`, `Approval_Status`
+   - `FM_Prompt_Drafts`: `PromptID` (Enforce unique values), `MetricID`, `Review_Status`, `Author_Email`
 
 ---
 

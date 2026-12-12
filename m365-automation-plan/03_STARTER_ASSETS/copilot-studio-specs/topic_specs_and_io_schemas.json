@@ -89,16 +89,18 @@
           },
           "outputs": [
             "SavedPromptID",
+            "SharePointItemID",
             "SaveStatus"
           ]
         }
       ],
+      "targetList": "FM_Prompt_Drafts",
       "guardrails": [
         "Reject real customer or bank identifiers",
         "Require FactRegister or ComputedCode ground truth source",
-        "Require human SME peer review (T31) before freeze"
+        "Require human SME peer review (T31) in FM_Prompt_Drafts before freeze"
       ],
-      "fallbackBehavior": "Return valid JSON block in chat for manual copy if Excel table is locked."
+      "fallbackBehavior": "Return valid JSON block in chat for manual entry into FM_Prompt_Drafts if SharePoint is temporarily unavailable."
     },
     {
       "topicId": "T4_Advisory_Catalogue_Finding_Drafter",

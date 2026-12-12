@@ -1,0 +1,120 @@
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "type": "AdaptiveCard",
+  "version": "1.4",
+  "body": [
+    {
+      "type": "TextBlock",
+      "text": "FM Cross-Quality Evaluation — Methodology & Scoring Baseline Sign-Off (D05–D09)",
+      "weight": "Bolder",
+      "size": "Medium",
+      "color": "Accent",
+      "wrap": true
+    },
+    {
+      "type": "TextBlock",
+      "text": "Review the recommended baseline defaults for D05–D09. You can approve all defaults at once or record per-decision overrides/deferrals below without blocking the remaining items.",
+      "wrap": true
+    },
+    {
+      "type": "FactSet",
+      "facts": [
+        {"title": "Bundle ID:", "value": "BULK-METHODOLOGY"},
+        {"title": "Approvers:", "value": "Model Governance Lead & Zoltan Cseh"},
+        {"title": "Affected Tasks:", "value": "T16, T17, T21, T26"}
+      ]
+    },
+    {
+      "type": "Input.ChoiceSet",
+      "id": "d05Status",
+      "label": "D05 — Generation settings (Temp 0 where supported; provider defaults for reasoning models)",
+      "value": "Decided",
+      "choices": [
+        {"title": "Approve Recommended (Decided)", "value": "Decided"},
+        {"title": "Approve with Override (Specify below)", "value": "Decided_Override"},
+        {"title": "Defer Individually (Deferred)", "value": "Deferred"}
+      ]
+    },
+    {
+      "type": "Input.Text",
+      "id": "d05Override",
+      "label": "D05 Override / Notes (Optional)",
+      "placeholder": "Leave blank to accept default recommendation"
+    },
+    {
+      "type": "Input.ChoiceSet",
+      "id": "d06Status",
+      "label": "D06 — Repeats per prompt (3 repeats all prompts; 5 repeats M08 stability subset)",
+      "value": "Decided",
+      "choices": [
+        {"title": "Approve Recommended (Decided)", "value": "Decided"},
+        {"title": "Approve with Override (Specify below)", "value": "Decided_Override"},
+        {"title": "Defer Individually (Deferred)", "value": "Deferred"}
+      ]
+    },
+    {
+      "type": "Input.Text",
+      "id": "d06Override",
+      "label": "D06 Override / Notes (Optional)",
+      "placeholder": "Leave blank to accept default recommendation"
+    },
+    {
+      "type": "Input.ChoiceSet",
+      "id": "d07Status",
+      "label": "D07 — Retrieval approach (Fixed pre-computed context per prompt)",
+      "value": "Decided",
+      "choices": [
+        {"title": "Approve Recommended (Decided)", "value": "Decided"},
+        {"title": "Approve with Override (Specify below)", "value": "Decided_Override"},
+        {"title": "Defer Individually (Deferred)", "value": "Deferred"}
+      ]
+    },
+    {
+      "type": "Input.Text",
+      "id": "d07Override",
+      "label": "D07 Override / Notes (Optional)",
+      "placeholder": "Leave blank to accept default recommendation"
+    },
+    {
+      "type": "Input.ChoiceSet",
+      "id": "d08Status",
+      "label": "D08 — 0-100 mapping & rating bands (Linear mapping; Very Weak to Very Strong quintiles)",
+      "value": "Decided",
+      "choices": [
+        {"title": "Approve Recommended (Decided)", "value": "Decided"},
+        {"title": "Approve with Override (Specify below)", "value": "Decided_Override"},
+        {"title": "Defer Individually (Deferred)", "value": "Deferred"}
+      ]
+    },
+    {
+      "type": "Input.Text",
+      "id": "d08Override",
+      "label": "D08 Override / Notes (e.g., custom band cutoffs)",
+      "placeholder": "Leave blank to accept starter quintiles (0-19.9 / 20-39.9 / 40-59.9 / 60-79.9 / 80-100)"
+    },
+    {
+      "type": "Input.ChoiceSet",
+      "id": "d09Status",
+      "label": "D09 — KB language mix (English core + 15-20% Bahasa Malaysia)",
+      "value": "Decided",
+      "choices": [
+        {"title": "Approve Recommended (Decided)", "value": "Decided"},
+        {"title": "Approve with Override (Specify below)", "value": "Decided_Override"},
+        {"title": "Defer Individually (Deferred)", "value": "Deferred"}
+      ]
+    },
+    {
+      "type": "Input.Text",
+      "id": "d09Override",
+      "label": "D09 Override / Notes (Optional)",
+      "placeholder": "Leave blank to accept default recommendation"
+    }
+  ],
+  "actions": [
+    {
+      "type": "Action.Submit",
+      "title": "Submit D05–D09 Bulk Decisions",
+      "style": "positive"
+    }
+  ]
+}

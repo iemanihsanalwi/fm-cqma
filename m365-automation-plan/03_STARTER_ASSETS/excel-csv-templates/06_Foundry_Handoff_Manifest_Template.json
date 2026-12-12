@@ -56,12 +56,14 @@
       "file_name": "raw_outputs.json",
       "artifact_type": "StoreB_RawOutputs",
       "record_count": 2560,
+      "byte_size": 1842560,
       "sha256": "replace-with-actual-sha256-hex-digest"
     },
     {
       "file_name": "eval_scores.json",
       "artifact_type": "Foundry_Evaluator_Scores",
       "record_count": 64,
+      "byte_size": 48120,
       "sha256": "replace-with-actual-sha256-hex-digest"
     }
   ]

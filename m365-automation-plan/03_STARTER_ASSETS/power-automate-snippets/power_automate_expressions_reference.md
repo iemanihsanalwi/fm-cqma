@@ -63,20 +63,36 @@ if(equals(items('Apply_to_each')?['secondary_subscore_0_100'], null), null, floa
 
 ---
 
-## 5. Immutable Read-Only Permission Lock (`FM-02`, `FM-03`, `FM-05`)
+## 5. Immutable Read-Only Permission Lock for Entra ID Groups (`FM-02`, `FM-03`, `FM-05`)
 
-Use the standard **SharePoint — Send an HTTP request to SharePoint** action (no Premium HTTP connector needed):
+> **Important:** Never use `_api/web/sitegroups/getbyname(...)` on Entra ID Security Groups (`SG-FM-*`); `sitegroups` only resolves SharePoint Groups and returns HTTP 404 on Entra Security Groups. Use `_api/web/ensureuser` instead.
 
-1. **Break Inheritance (Clear Existing Edit Rights):**
+Use the standard **SharePoint — Send an HTTP request to SharePoint** action (zero Premium HTTP connector needed):
+
+1. **Idempotency Check (`HasUniqueRoleAssignments`):**
+   - **Method:** `GET`
+   - **Uri:** `_api/web/lists/getbytitle('StoreB_RawOutputs')/items(@{outputs('Get_file_metadata')?['body/ItemId']})?$select=HasUniqueRoleAssignments`
+   - **Headers:** `{"Accept": "application/json;odata=verbose"}`
+   - **Condition:** Proceed with steps 2–4 only when `equals(body('Check_Unique_Perms')?['d']?['HasUniqueRoleAssignments'], false)` (prevents re-runs from wiping custom assignments).
+
+2. **Resolve Entra Security Group Principal ID (`POST _api/web/ensureuser`):**
+   - Pass the Entra Group Object ID (GUID) in the JSON body (avoids URL pipe-encoding issues):
+   - **Method:** `POST`
+   - **Uri:** `_api/web/ensureuser`
+   - **Headers:** `{"Accept": "application/json;odata=verbose", "Content-Type": "application/json;odata=verbose"}`
+   - **Body:** `{"logonName": "c:0t.c|tenant|<SG_FM_EVALTEAM_OBJECT_ID>"}`
+   - Repeat for `SG-FM-Governance` (`Ensure_Governance_Group`).
+   - *Fallback (only if the group is already assigned at site level):* `GET _api/web/siteusers?$filter=Title eq 'SG-FM-EvalTeam'&$select=Id`
+
+3. **Break Inheritance (Clear Existing Edit Rights):**
    - **Method:** `POST`
    - **Uri:** `_api/web/lists/getbytitle('StoreB_RawOutputs')/items(@{outputs('Get_file_metadata')?['body/ItemId']})/breakroleinheritance(copyRoleAssignments=false,clearSubscopes=true)`
    - **Headers:** `{"Accept": "application/json;odata=verbose"}`
 
-2. **Grant Read-Only (`roleDefId=1073741826`) to Security Group Principal ID:**
-   - First get Group Principal ID via `GET _api/web/sitegroups/getbyname('SG-FM-EvalTeam')?$select=Id`
+4. **Grant Read-Only (`roledefid=1073741826`) to Both Security Groups:**
    - **Method:** `POST`
-   - **Uri:** `_api/web/lists/getbytitle('StoreB_RawOutputs')/items(@{outputs('Get_file_metadata')?['body/ItemId']})/roleassignments/addroleassignment(principalid=@{body('Get_EvalTeam_Principal')?['d']?['Id']},roledefid=1073741826)`
-   - **Headers:** `{"Accept": "application/json;odata=verbose"}`
+   - **Uri:** `_api/web/lists/getbytitle('StoreB_RawOutputs')/items(@{outputs('Get_file_metadata')?['body/ItemId']})/roleassignments/addroleassignment(principalid=@{body('Ensure_EvalTeam_Group')?['d']?['Id']},roledefid=1073741826)`
+   - Repeat `addroleassignment` using `body('Ensure_Governance_Group')?['d']?['Id']` so Model Governance retains read access.
 
 ---
 
@@ -109,3 +125,29 @@ coalesce(
 
 - **Run ID:** `concat('RUN-', utcNow('yyyyMMdd'), '-W', variables('varWave'), '-', slice(guid(), 0, 4))`
 - **Evidence ID (`T41`):** `concat('EVD-', triggerOutputs()?['body/RunID'], '-', items('Apply_to_each')?['ModelID'])`
+- **Review Dedupe Key (`FM-04`):** `concat(items('Apply_to_each')?['RunID'], '-', items('Apply_to_each')?['ModelID'], '-', items('Apply_to_each')?['PromptID'])`
+
+---
+
+## 8. `FM-03` Nested Manifest Paths & Payload File Verification
+
+`parse_json_handoff_manifest.schema.json` nests protocol and execution fields under `protocol_versions` and `execution_window`:
+
+- **Judge Model ID:** `body('Parse_Manifest_JSON')?['protocol_versions']?['judge_model_id']`
+- **Judge Model Version:** `body('Parse_Manifest_JSON')?['protocol_versions']?['judge_model_version']`
+- **Content Filter ID:** `body('Parse_Manifest_JSON')?['protocol_versions']?['content_filter_id']`
+- **Candidate Models Array:** `body('Parse_Manifest_JSON')?['execution_window']?['candidate_models']`
+- **Judge != Candidate Guard (Boolean):** `not(contains(body('Parse_Manifest_JSON')?['execution_window']?['candidate_models'], body('Parse_Manifest_JSON')?['protocol_versions']?['judge_model_id']))`
+- **Payload File Size Check inside `Apply to each` over `payload_files`:**
+  `and(greater(length(body('Filter_Matching_SP_File')), 0), equals(int(first(body('Filter_Matching_SP_File'))?['{Size}']), int(items('Check_Payload_Files')?['byte_size'])))`
+
+---
+
+## 9. `FM-01` Bulk-Triage Atomic Update (`D05`–`D09`)
+
+When `adaptive_card_methodology_bulk_triage.json` is submitted, map each item in `['D05','D06','D07','D08','D09']` using dynamic field lookup on `body('Post_Bulk_Card')?['data']`:
+
+- **Per-Item Normalized Status (`Decided` or `Deferred`):**
+  `if(equals(body('Post_Bulk_Card')?['data']?[concat(toLower(items('Loop_Bulk')), 'Status')], 'Deferred'), 'Deferred', 'Decided')`
+- **Per-Item Recorded Decision (Preserves Default + Any Override Text):**
+  `if(empty(trim(coalesce(body('Post_Bulk_Card')?['data']?[concat(toLower(items('Loop_Bulk')), 'Override')], ''))), items('Loop_Bulk_SP_Item')?['Recommendation'], concat('Override: ', trim(body('Post_Bulk_Card')?['data']?[concat(toLower(items('Loop_Bulk')), 'Override')])))`

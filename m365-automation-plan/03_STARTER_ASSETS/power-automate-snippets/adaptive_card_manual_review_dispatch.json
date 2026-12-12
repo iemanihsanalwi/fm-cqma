@@ -13,7 +13,7 @@
     },
     {
       "type": "TextBlock",
-      "text": "You have been assigned blind manual review items for Task ${TaskRef} (Synthetic Bank Data Only).",
+      "text": "You have been assigned blind manual review items for Task ${TaskRef} (Synthetic Bank Data Only). Candidate model identity is hidden in the reviewer app.",
       "wrap": true
     },
     {
@@ -36,12 +36,12 @@
   "actions": [
     {
       "type": "Action.OpenUrl",
-      "title": "Open Microsoft Forms Scoring Sheet",
-      "url": "${FormsPreFilledURL}"
+      "title": "Open Blind Reviewer App (Power Apps)",
+      "url": "${PowerAppsReviewerURL}"
     },
     {
       "type": "Action.OpenUrl",
-      "title": "Open SharePoint Review Queue",
+      "title": "Fallback: Open SharePoint Queue / Forms",
       "url": "${SharePointReviewerViewURL}"
     }
   ]

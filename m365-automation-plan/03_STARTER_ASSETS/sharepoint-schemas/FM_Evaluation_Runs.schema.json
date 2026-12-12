@@ -19,7 +19,7 @@
     {"name": "Repeats_Stability", "type": "Number", "required": true, "decimals": 0},
     {"name": "Approved_Budget_Ceiling_USD", "type": "Number", "required": false, "decimals": 2},
     {"name": "Actual_Cost_USD", "type": "Number", "required": false, "decimals": 4},
-    {"name": "Run_Status", "type": "Choice", "required": true, "indexed": true, "choices": ["Planned", "Outbound_Ready", "Running", "Ingested_Pending_Review", "Quarantined", "Calibrated", "Evidence_Locked", "Published"]},
+    {"name": "Run_Status", "type": "Choice", "required": true, "indexed": true, "choices": ["Planned", "Outbound_Ready", "Running", "Ingested_Pending_Review", "Quarantined", "Calibrated", "Locking_Evidence", "Evidence_Locked", "Published"]},
     {"name": "T18_Calibration_Complete", "type": "Boolean", "required": true},
     {"name": "Parameter_Deviations", "type": "Note", "required": false}
   ]

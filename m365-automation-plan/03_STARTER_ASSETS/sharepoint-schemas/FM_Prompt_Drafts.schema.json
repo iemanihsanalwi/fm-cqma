@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "title": "FM_Prompt_Drafts",
+  "description": "SharePoint List schema for multi-SME Copilot Studio prompt authoring and T31 peer review (replaces Draft_Prompts.xlsx)",
+  "listName": "FM_Prompt_Drafts",
+  "indexedColumns": ["PromptID", "MetricID", "Review_Status", "Author_Email"],
+  "columns": [
+    {"name": "Title", "type": "Text", "required": true},
+    {"name": "PromptID", "type": "Text", "required": true, "indexed": true, "enforceUnique": true},
+    {"name": "MetricID", "type": "Choice", "required": true, "indexed": true, "choices": ["M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08"]},
+    {"name": "Language", "type": "Choice", "required": true, "choices": ["EN", "BM"]},
+    {"name": "Difficulty", "type": "Choice", "required": true, "choices": ["easy", "medium", "hard"]},
+    {"name": "Answerable", "type": "Boolean", "required": true},
+    {"name": "Pair_ID", "type": "Text", "required": false},
+    {"name": "Query_Text", "type": "Note", "required": true},
+    {"name": "Context_Ref", "type": "Text", "required": true},
+    {"name": "Ground_Truth", "type": "Note", "required": true},
+    {"name": "Ground_Truth_Source", "type": "Choice", "required": true, "choices": ["FactRegister", "ComputedCode"]},
+    {"name": "Expected_Behaviour", "type": "Note", "required": true},
+    {"name": "Tags", "type": "Text", "required": false},
+    {"name": "Synthetic_Header", "type": "Text", "required": true},
+    {"name": "Author_Email", "type": "Text", "required": true, "indexed": true},
+    {"name": "Peer_Reviewer_Email", "type": "Text", "required": false},
+    {"name": "Review_Status", "type": "Choice", "required": true, "indexed": true, "choices": ["Draft", "In Peer Review", "Approved for Freeze", "Needs Revision", "Frozen"]},
+    {"name": "Held_Out_Flag", "type": "Boolean", "required": true}
+  ]
+}
